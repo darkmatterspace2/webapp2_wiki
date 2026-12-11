@@ -93,6 +93,7 @@
             <div class="toolbar-group">
                 <label><b>View Mode:</b></label>
                 <button class="view-mode-btn active" id="btn-view-cards" onclick="setViewMode('cards')" title="Card View">▦ Cards</button>
+                <button class="view-mode-btn" id="btn-view-grid" onclick="setViewMode('grid')" title="Multi-Column Grid View (See more articles)">☷ Grid</button>
                 <button class="view-mode-btn" id="btn-view-compact" onclick="setViewMode('compact')" title="Compact List View">≡ Compact</button>
                 <button class="view-mode-btn" id="btn-view-table" onclick="setViewMode('table')" title="Brutalist Table View">⊞ Table</button>
                 
@@ -103,6 +104,7 @@
                     <option value="10">10</option>
                     <option value="25">25</option>
                     <option value="50">50</option>
+                    <option value="100">100</option>
                 </select>
             </div>
         </div>
@@ -193,13 +195,13 @@
             }
 
             const viewParam = AppUtils.getParam('view');
-            if (['cards', 'compact', 'table'].includes(viewParam)) {
+            if (['cards', 'grid', 'compact', 'table'].includes(viewParam)) {
                 currentViewMode = viewParam;
                 localStorage.setItem('wiki_view_mode', currentViewMode);
             }
 
             const limitParam = AppUtils.getParam('limit');
-            if (['10', '25', '50'].includes(limitParam)) {
+            if (['10', '25', '50', '100'].includes(limitParam)) {
                 itemsPerPage = parseInt(limitParam, 10);
                 document.getElementById('limit-select').value = itemsPerPage;
             }
@@ -229,7 +231,7 @@
             if (sortSelect) sortSelect.value = sortVal;
 
             // View Mode Buttons
-            ['cards', 'compact', 'table'].forEach(mode => {
+            ['cards', 'grid', 'compact', 'table'].forEach(mode => {
                 const btn = document.getElementById(`btn-view-${mode}`);
                 if (btn) btn.classList.toggle('active', currentViewMode === mode);
             });
@@ -348,6 +350,8 @@
 
             if (currentViewMode === 'cards') {
                 renderCardsView(articles, container);
+            } else if (currentViewMode === 'grid') {
+                renderGridView(articles, container);
             } else if (currentViewMode === 'compact') {
                 renderCompactView(articles, container);
             } else if (currentViewMode === 'table') {
@@ -466,6 +470,56 @@
             });
 
             container.appendChild(table);
+        }
+
+        // 4. MULTI-COLUMN GRID VIEW (HIGH DENSITY)
+        function renderGridView(articles, container) {
+            const gridWrapper = document.createElement('div');
+            gridWrapper.className = 'article-grid';
+
+            articles.forEach(art => {
+                const card = document.createElement('div');
+                card.className = 'article-grid-card';
+
+                const rBadge = art.ratings && ['M', 'P', 'X'].includes(art.ratings) 
+                    ? `<span class="article-grid-rating" title="Rating: ${art.ratings}">[R:${art.ratings}]</span>` : '';
+
+                const tagChips = (art.tags || []).slice(0, 3).map(tag =>
+                    `<a href="javascript:void(0)" onclick="filterByTag('${encodeURIComponent(tag)}')" class="article-grid-tag">#${tag}</a>`
+                ).join(' ');
+
+                const extraTagsCount = (art.tags && art.tags.length > 3) ? ` <span style="color:#666; font-size:9px;">+${art.tags.length - 3}</span>` : '';
+
+                const dateStr = art.updated_at 
+                    ? `${AppUtils.formatDate(art.updated_at)}` 
+                    : `${AppUtils.formatDate(art.created_at)}`;
+
+                card.innerHTML = `
+                    <div class="article-grid-header">
+                        <a href="javascript:void(0)" onclick="filterByCategory('${encodeURIComponent(art.category)}')" class="article-grid-cat" title="Category: ${art.category}">[${art.category}]</a>
+                        <div class="article-grid-badges">
+                            ${rBadge}
+                            <span class="article-grid-views" title="Views">👁 ${art.views || 0}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="article-grid-body">
+                        <a href="pages/article.html?id=${art.id}" class="article-grid-title" title="${art.title}">${art.title}</a>
+                    </div>
+
+                    <div class="article-grid-footer">
+                        <div class="article-grid-tags">
+                            ${tagChips || '<span style="color:#666; font-style:italic;">no tags</span>'}${extraTagsCount}
+                        </div>
+                        <div class="article-grid-date" title="${art.updated_at ? 'Updated' : 'Created'}: ${dateStr}">
+                            📅 ${dateStr}
+                        </div>
+                    </div>
+                `;
+                gridWrapper.appendChild(card);
+            });
+
+            container.appendChild(gridWrapper);
         }
 
         // ==========================================

@@ -252,7 +252,8 @@ On `DOMContentLoaded`, `initLayout()` dynamically captures the page's original i
 - **A-Z Jump Links Bar**: Quick filtering by title starting letter.
 - **Search Bar**: Booru query parsing with live help dropdown.
 - **Category Filter Pill**: Displays currently active category with quick clear link.
-- **Pagination**: Configurable items per page with Prev/Next indicators.
+- **View Modes**: Supports 4 viewing densities in `.index-toolbar`: `Cards` (detailed cards), `Grid` (high-density multi-column card matrix), `Compact` (single-line list rows), and `Table` (spreadsheet view).
+- **Pagination**: Configurable items per page (10, 25, 50, 100) with Prev/Next indicators.
 
 ### 2. Article Viewer (`pages/article.html`)
 - Reads article UUID via `?id=UUID`.
